@@ -1,21 +1,14 @@
 
 workflows:
   ios-cotas:
-    name: COTAS - iOS Release
+    name: COTAS - iOS Unsigned IPA
     max_build_duration: 120
     instance_type: mac_mini_m2
-
-    integrations:
-      app_store_connect: APPLE_API_KEY
 
     environment:
       flutter: stable
       xcode: latest
       cocoapods: default
-
-      ios_signing:
-        distribution_type: development
-        bundle_identifier: IDENTIFICADOR_DE_TU_APP
 
     scripts:
       - name: Install Flutter dependencies
@@ -27,14 +20,16 @@ workflows:
           pod install
           cd ..
 
-      - name: Configure iOS signing
-        script: xcode-project use-profiles
+      - name: Build unsigned IPA
+        script: flutter build ipa --release --no-codesign
 
-      - name: Build IPA
+      - name: Package unsigned IPA
         script: |
-          flutter build ipa --release \
-            --export-options-plist=/Users/builder/export_options.plist
+          mkdir -p unsigned_ipa
+          cd build/ios
+          zip -r ../../unsigned_ipa/COTAS-unsigned.ipa Payload
 
     artifacts:
-      - build/ios/ipa/*.ipa
+      - unsigned_ipa/*.ipa
+      - build/ios/iphoneos/*.app
       - /tmp/xcodebuild_logs/*.log
