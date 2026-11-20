@@ -20,14 +20,16 @@ workflows:
           pod install
           cd ..
 
-      - name: Build unsigned IPA
-        script: flutter build ipa --release --no-codesign
+      - name: Build iOS application without signing
+        script: |
+          flutter build ios --release --no-codesign
 
       - name: Package unsigned IPA
         script: |
-          mkdir -p unsigned_ipa
-          cd build/ios
-          zip -r ../../unsigned_ipa/COTAS-unsigned.ipa Payload
+          mkdir -p unsigned_ipa/Payload
+          cp -R build/ios/iphoneos/Runner.app unsigned_ipa/Payload/
+          cd unsigned_ipa
+          zip -r COTAS-unsigned.ipa Payload
 
     artifacts:
       - unsigned_ipa/*.ipa
