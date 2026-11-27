@@ -1,3 +1,4 @@
+import 'package:appcotasiptv/core/config/app_config.dart';
 import 'package:appcotasiptv/core/error/app_failure.dart';
 import 'package:appcotasiptv/features/iptv/data/iptv_connection_store.dart';
 import 'package:appcotasiptv/features/iptv/data/xtream_client.dart';
@@ -28,6 +29,10 @@ final class IptvConnectionController extends ChangeNotifier {
 
   bool get isCotasReady =>
       mode == IptvServiceMode.cotas && phase == IptvLinkPhase.connected;
+
+  /// Sesión de la línea demo. El catálogo sigue saliendo por la API COTAS.
+  bool get isDemoLine =>
+      isCotasReady && AppConfig.isDemoLineUsername(_link?.username ?? '');
 
   bool get isXtreamReady =>
       mode == IptvServiceMode.xtream && phase == IptvLinkPhase.connected;
@@ -198,6 +203,7 @@ final class IptvConnectionController extends ChangeNotifier {
       notifyListeners();
       return false;
     }
+    final demo = AppConfig.isDemoLineUsername(user);
     final generation = _generation;
     staysOnSelector = true;
     phase = IptvLinkPhase.connecting;
@@ -231,7 +237,7 @@ final class IptvConnectionController extends ChangeNotifier {
       if (generation != _generation) {
         return false;
       }
-      if (error.code == 'LOGIN_NETWORK_RESTRICTED') {
+      if (!demo && error.code == 'LOGIN_NETWORK_RESTRICTED') {
         _keepFailure(
           IptvLinkPhase.invalidCredentials,
           'Credenciales incorrectas.',
@@ -258,8 +264,10 @@ final class IptvConnectionController extends ChangeNotifier {
     } on NetworkFailure {
       if (generation == _generation) {
         _keepFailure(
-          IptvLinkPhase.invalidCredentials,
-          'Credenciales incorrectas.',
+          demo ? IptvLinkPhase.unavailable : IptvLinkPhase.invalidCredentials,
+          demo
+              ? 'El servidor no está disponible. Inténtalo nuevamente.'
+              : 'Credenciales incorrectas.',
           owner: IptvServiceMode.cotas,
         );
       }
@@ -267,8 +275,10 @@ final class IptvConnectionController extends ChangeNotifier {
     } on TimeoutFailure {
       if (generation == _generation) {
         _keepFailure(
-          IptvLinkPhase.invalidCredentials,
-          'Credenciales incorrectas.',
+          demo ? IptvLinkPhase.unavailable : IptvLinkPhase.invalidCredentials,
+          demo
+              ? 'El servidor no está disponible. Inténtalo nuevamente.'
+              : 'Credenciales incorrectas.',
           owner: IptvServiceMode.cotas,
         );
       }

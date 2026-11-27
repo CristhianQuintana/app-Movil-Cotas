@@ -68,43 +68,43 @@ abstract final class DefaultFaq {
       id: 'login',
       question: '¿Cómo iniciar sesión?',
       answer:
-          'Abra la app, acepte los términos e ingrese el usuario y la contraseña de su línea COTAS. La sesión se mantiene al cerrar la aplicación.',
+          'Abra la app e ingrese su usuario y contraseña. La sesión se mantiene al cerrar la aplicación.',
     ),
     FaqItem(
       id: 'password',
       question: '¿Cómo cambiar mi contraseña?',
       answer:
-          'La contraseña de la línea se administra con COTAS. Contacte a soporte por WhatsApp o teléfono para solicitar el cambio.',
+          'El cambio de contraseña no se hace dentro de la app. Escríbanos por WhatsApp o llame a soporte para solicitarlo.',
     ),
     FaqItem(
       id: 'channel',
       question: '¿Por qué no puedo reproducir un canal?',
       answer:
-          'Verifique su conexión Wi‑Fi/datos, que su plan esté activo y que no haya alcanzado el máximo de conexiones. Si el problema continúa, reporte «Canal sin señal».',
+          'Revise que el teléfono tenga conexión Wi‑Fi o datos móviles. Si el problema continúa, contacte a soporte.',
     ),
     FaqItem(
       id: 'movie',
       question: '¿Por qué una película no carga?',
       answer:
-          'Compruebe la red y reintente. Si solo falla un título, puede ser un problema del contenido; reporte «Película que no reproduce».',
+          'Compruebe la conexión y vuelva a intentarlo. Si solo falla ese título, contacte a soporte.',
     ),
     FaqItem(
       id: 'device',
-      question: '¿Cómo registrar otro dispositivo?',
+      question: '¿Cómo usar la app en otro teléfono?',
       answer:
-          'Instale COTAS IPTV e inicie sesión con su misma línea. El plan limita el número de conexiones simultáneas; consulte Perfil para ver el máximo permitido.',
+          'Instale la aplicación en el otro teléfono e inicie sesión con el mismo usuario. En Perfil puede ver los dispositivos vinculados.',
     ),
     FaqItem(
       id: 'update',
       question: '¿Cómo actualizar la aplicación?',
       answer:
-          'Cuando exista una nueva versión, recibirá un aviso si tiene activadas las notificaciones de actualizaciones. Instale desde el mecanismo de actualización Android indicado por COTAS.',
+          'Cuando haya una nueva versión, instálela desde el mismo lugar donde obtuvo la app.',
     ),
     FaqItem(
       id: 'renew',
-      question: '¿Cómo renovar mi suscripción?',
+      question: '¿Cómo contacto a soporte?',
       answer:
-          'La renovación se gestiona con COTAS (no dentro de esta app). Contacte a soporte o su canal de atención habitual antes del vencimiento.',
+          'Use WhatsApp, la llamada o el correo que aparecen en Soporte. El horario de atención se muestra en esa misma pantalla.',
     ),
   ];
 }

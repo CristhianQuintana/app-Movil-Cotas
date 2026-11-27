@@ -80,6 +80,22 @@ final class AppConfig {
   /// solo acepta la red `10.10.0.0/16` en este origen directo.
   static final cotasLineLoginOrigin = Uri.parse('http://10.10.0.31:3100');
 
+  /// Línea de pruebas. El backend omite la red corporativa solo para este usuario.
+  static const demoLineUsername = 'demo123';
+
+  /// Contraseña publicada de la línea demo. Solo arma la URL si el backend
+  /// rechaza el ticket de reproducción.
+  static const demoLinePassword = 'demo123';
+
+  /// El login demo sale siempre por la API pública.
+  static final demoLineLoginOrigin = Uri.parse(publicApiOrigin);
+
+  /// Panel demo con IP pública. STREAM CODE ya reproduce desde aquí.
+  static final demoPanelOrigin = Uri.parse('http://200.3.195.11');
+
+  static bool isDemoLineUsername(String username) =>
+      username.trim() == demoLineUsername;
+
   static const _loopbackHosts = {'localhost', '127.0.0.1', '::1', '10.0.2.2'};
 
   /// Hosts prohibidos en staging/producción (informe API pública).

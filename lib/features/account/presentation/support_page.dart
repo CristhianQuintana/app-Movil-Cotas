@@ -60,7 +60,7 @@ class _SupportPageState extends State<SupportPage> {
     final uri = Uri(
       scheme: 'mailto',
       path: email,
-      queryParameters: {'subject': 'Soporte COTAS IPTV'},
+      queryParameters: {'subject': 'Soporte de la aplicación'},
     );
     final ok = await _actions.openUri(uri);
     if (!mounted) return;

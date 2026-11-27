@@ -8,6 +8,7 @@
     </base-config>
     <domain-config cleartextTrafficPermitted="true">
         <domain includeSubdomains="false">10.10.0.31</domain>
+        <domain includeSubdomains="false">200.3.195.11</domain>
     </domain-config>
     <domain-config cleartextTrafficPermitted="false">
         <domain includeSubdomains="true">api.cotasperu.com</domain>

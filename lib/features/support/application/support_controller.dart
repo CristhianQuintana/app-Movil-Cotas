@@ -25,17 +25,8 @@ final class SupportController extends ChangeNotifier {
     } on Object {
       config = SupportConfig.fallback;
     }
-    try {
-      final remoteFaq = await _api.fetchFaq();
-      if (remoteFaq.isNotEmpty) {
-        faq = remoteFaq;
-        notifyListeners();
-      }
-    } on AppFailure {
-      faq = DefaultFaq.items;
-    } on Object {
-      faq = DefaultFaq.items;
-    }
+    faq = DefaultFaq.items;
+    notifyListeners();
   }
 
   Future<bool> submitReport({

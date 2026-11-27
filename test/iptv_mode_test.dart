@@ -265,4 +265,77 @@ void main() {
     expect(iptv.failureMode, isNull);
     expect(iptv.phase, IptvLinkPhase.notConnected);
   });
+
+  test('la línea demo entra por la API pública y una línea real no', () async {
+    final account = MemorySessionStore();
+    final links = MemoryIptvConnectionStore();
+    final line = StoredLineSession(links);
+    line.accountUserId = 'cuenta-1';
+    final requests = <http.Request>[];
+    final iptv = IptvConnectionController(
+      auth: AuthRepository(
+        api: AuthApi(
+          testApiClient(
+            client: MockClient((request) async {
+              requests.add(request);
+              final body = jsonDecode(request.body) as Map<String, dynamic>;
+              if (body['username'] == AppConfig.demoLineUsername &&
+                  body['password'] != AppConfig.demoLineUsername) {
+                return jsonResponse({
+                  'statusCode': 401,
+                  'code': 'INVALID_CREDENTIALS',
+                  'message': 'rejected',
+                }, 401);
+              }
+              return jsonResponse(
+                authenticatedBody(
+                  accessToken: 'demo-access',
+                  refreshToken: 'demo-refresh',
+                ),
+                200,
+              );
+            }),
+            store: account,
+          ),
+          now: () => DateTime.utc(2026, 11, 24),
+        ),
+        store: account,
+        deviceIds: const FixedDeviceIdStore('aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee'),
+        line: line,
+        now: () => DateTime.utc(2026, 11, 24),
+      ),
+      store: links,
+      line: line,
+      xtream: XtreamClient(MockClient((_) async => http.Response('{}', 500))),
+    );
+
+    final rejected = await iptv.connectCotas(
+      username: 'demo123',
+      password: 'otra',
+    );
+    expect(rejected, isFalse);
+    expect(iptv.phase, IptvLinkPhase.invalidCredentials);
+    expect(requests.single.url.origin, AppConfig.demoLineLoginOrigin.origin);
+    expect(requests.single.url.origin, isNot(AppConfig.cotasLineLoginOrigin.origin));
+
+    final connected = await iptv.connectCotas(
+      username: ' demo123 ',
+      password: 'demo123',
+    );
+    expect(connected, isTrue);
+    expect(iptv.isDemoLine, isTrue);
+    expect(requests.last.url.origin, AppConfig.demoLineLoginOrigin.origin);
+    expect(requests.last.url.path, ApiPaths.login);
+
+    requests.clear();
+    await iptv.disconnect();
+    line.accountUserId = 'cuenta-1';
+    final corporate = await iptv.connectCotas(
+      username: 'linea.real',
+      password: 'clave',
+    );
+    expect(corporate, isTrue);
+    expect(iptv.isDemoLine, isFalse);
+    expect(requests.single.url.origin, AppConfig.cotasLineLoginOrigin.origin);
+  });
 }

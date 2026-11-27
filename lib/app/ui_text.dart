@@ -79,8 +79,8 @@ abstract final class UiText {
   static String get supportPhone => _t('Llamar a soporte', 'Call support');
   static String get supportWhatsApp => 'WhatsApp';
   static String get supportHint => _t(
-    'Nuestro equipo está listo para ayudarle con su línea COTAS.',
-    'Our team is ready to help you with your COTAS line.',
+    'Si necesita ayuda con la aplicación, escríbanos o llámenos.',
+    'If you need help with the app, write or call us.',
   );
   static String get retry => _t('Reintentar', 'Retry');
   static String get invalidCredentials =>

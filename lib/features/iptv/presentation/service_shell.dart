@@ -3,6 +3,7 @@ import 'package:appcotasiptv/app/cotas_theme.dart';
 import 'package:appcotasiptv/app/ui_text.dart';
 import 'package:appcotasiptv/features/account/presentation/account_sheet.dart';
 import 'package:appcotasiptv/features/catalog/presentation/catalog_home_page.dart';
+import 'package:appcotasiptv/features/catalog/presentation/demo_catalog_page.dart';
 import 'package:appcotasiptv/features/iptv/domain/iptv_models.dart';
 import 'package:appcotasiptv/features/iptv/presentation/iptv_connect_pages.dart';
 import 'package:appcotasiptv/features/iptv/presentation/xtream_home_page.dart';
@@ -54,6 +55,13 @@ class ServiceShell extends StatelessWidget {
       listenable: iptv,
       builder: (context, _) {
         if (iptv.isCotasReady) {
+          if (iptv.isDemoLine) {
+            return DemoCatalogPage(
+              key: ValueKey('demo-${dependencies.sessionController.profile?.id}'),
+              dependencies: dependencies,
+              onSignOut: () => _signOut(context),
+            );
+          }
           return CatalogHomePage(
             key: ValueKey('cotas-${dependencies.sessionController.profile?.id}'),
             dependencies: dependencies,

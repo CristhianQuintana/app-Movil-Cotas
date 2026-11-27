@@ -1,4 +1,6 @@
 import 'package:appcotasiptv/core/config/api_paths.dart';
+import 'package:appcotasiptv/core/config/app_config.dart';
+import 'package:appcotasiptv/features/iptv/data/xtream_client.dart';
 import 'package:appcotasiptv/core/error/app_failure.dart';
 import 'package:appcotasiptv/core/logging/safe_logger.dart';
 import 'package:appcotasiptv/core/security/stored_session.dart';
@@ -182,6 +184,54 @@ void main() {
       controller.message,
       messageForApiCode('PLAYBACK_REFERENCE_REJECTED'),
     );
+  });
+
+  test('la línea demo reproduce el archivo del panel si el ticket falla', () async {
+    final store = MemorySessionStore();
+    await store.write(
+      StoredSession(
+        accessToken: 'access-token',
+        refreshToken: 'refresh-token',
+        accessExpiresAt: now.add(const Duration(minutes: 10)),
+        tokenType: 'Bearer',
+      ),
+    );
+    final client = MockClient((request) async {
+      return jsonResponse({
+        'statusCode': 502,
+        'code': 'PLAYBACK_REFERENCE_REJECTED',
+        'message': 'x',
+      }, 502);
+    });
+    final apiClient = testApiClient(client: client, store: store);
+    final controller = PlaybackController(
+      PlaybackRepository(
+        api: PlaybackApi(apiClient),
+        auth: AuthRepository(
+          api: AuthApi(apiClient, now: () => now),
+          store: store,
+          deviceIds: const FixedDeviceIdStore('11111111-1111-4111-8111-111111111111'),
+          now: () => now,
+        ),
+        isDemoLine: () => true,
+        demoStreams: XtreamClient(client),
+      ),
+    );
+
+    final granted = await controller.authorize(
+      const PlaybackRequest(
+        contentType: PlaybackContentType.vod,
+        streamId: '1',
+        title: 'Video Demo',
+      ),
+    );
+
+    expect(granted, isNotNull);
+    expect(granted!.streamUrl.host, AppConfig.demoPanelOrigin.host);
+    expect(granted.streamUrl.pathSegments, contains('movie'));
+    expect(granted.streamUrl.pathSegments.last, '1.mp4');
+    expect(granted.protocolHint, 'progressive');
+    expect(granted.toString(), isNot(contains(AppConfig.demoLinePassword)));
   });
 
   test(

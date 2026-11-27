@@ -99,17 +99,18 @@ final class AuthRepository {
   }
 
   /// Login XUI tradicional. No sustituye los tokens de la cuenta COTAS.
-  /// Sale por el origen de la red empresarial para que el backend vea la IP LAN.
+  /// La línea demo sale por la API pública; el resto, por la red empresarial.
   Future<StoredSession> openLine({
     required String username,
     required String password,
   }) async {
     final deviceId = await deviceIds.getOrCreate();
+    final demo = AppConfig.isDemoLineUsername(username);
     final outcome = await api.login(
       username: username,
       password: password,
       deviceId: deviceId,
-      origin: AppConfig.cotasLineLoginOrigin,
+      origin: demo ? AppConfig.demoLineLoginOrigin : AppConfig.cotasLineLoginOrigin,
     );
     if (outcome is! RemoteLoginSession) {
       throw const ApiFailure(statusCode: 401, code: 'INVALID_CREDENTIALS');

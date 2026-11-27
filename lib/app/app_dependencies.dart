@@ -184,6 +184,8 @@ final class AppDependencies {
     final playback = PlaybackRepository(
       api: PlaybackApi(apiClient),
       auth: auth,
+      isDemoLine: () => iptv.isDemoLine,
+      demoStreams: xtream,
     );
     final session = SessionController(auth);
     final onboarding = OnboardingController(
